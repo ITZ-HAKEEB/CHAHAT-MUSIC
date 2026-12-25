@@ -32,8 +32,8 @@ class Config:
         self.YT_API_URL = (getenv("YT_API_URL") or getenv("FALLBACK_API_URL") or getenv("RAILWAY_YT_API_URL") or getenv("TITANIC_API_URL") or "https://api.shrutibots.in").rstrip("/")
         self.YT_API_KEY = getenv("YT_API_KEY") or getenv("FALLBACK_API_KEY") or getenv("RAILWAY_YT_API_KEY") or getenv("TITANIC_API_KEY") or "ShrutiBotsmBVIbMYoeiwRomZPwERG"
 
-        self.SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/lVAMPIRE_NETWORKl")
-        self.SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/lVAMPIRE_NETWORKl")
+        self.SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/JERRY_UPDATES")
+        self.SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/JERRY_UPDATES")
 
         self.AUTO_LEAVE: bool = getenv("AUTO_LEAVE", "False").lower() == "true"
         self.AUTO_END: bool = getenv("AUTO_END", "False").lower() == "true"
