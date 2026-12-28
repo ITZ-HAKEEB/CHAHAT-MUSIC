@@ -46,7 +46,7 @@ async def start(_, message: types.Message):
         pass
 
     anim_frames = [
-        "<b><emoji id=6276023005684441910>🌸</emoji></b>",
+        "<b>🌸</b>",
     ]
     anim_msg = None
     try:
