@@ -4,7 +4,6 @@
 
 
 import asyncio
-import os
 from io import BytesIO
 
 from pyrogram import errors, filters, types
@@ -29,16 +28,30 @@ async def _broadcast(_, message: types.Message):
     copy_message = "-copy" in options
 
     sent = await message.reply_text(message.lang["gcast_start"])
-    groups = set()
-    users = set()
-
     try:
+        # Group broadcasts only use negative Telegram chat IDs.
+        # This prevents user IDs accidentally stored in the chats collection
+        # from being treated as groups.
+        groups = set()
+        users = set()
+
         if "-nochat" not in options:
-            groups = {int(chat_id) for chat_id in await db.get_chats()}
+            groups = {
+                int(chat_id)
+                for chat_id in await db.get_chats()
+                if int(chat_id) < 0
+            }
+
         if "-user" in options:
-            users = {int(user_id) for user_id in await db.get_users()}
+            users = {
+                int(user_id)
+                for user_id in await db.get_users()
+                if int(user_id) > 0
+            }
     except Exception as exc:
-        return await sent.edit_text(f"Could not load broadcast targets: {type(exc).__name__}")
+        return await sent.edit_text(
+            f"Could not load broadcast targets: {type(exc).__name__}"
+        )
 
     chats = sorted(groups | users)
     if not chats:
@@ -51,7 +64,11 @@ async def _broadcast(_, message: types.Message):
     async with broadcasting:
         for chat_id in chats:
             delivered = False
-            for attempt in range(4):
+            last_error = "Delivery failed"
+
+            # Respect Telegram's server-provided FloodWait and retry the
+            # same destination instead of giving up after a few short tries.
+            for attempt in range(8):
                 try:
                     if copy_message:
                         await message.reply_to_message.copy(
@@ -67,19 +84,24 @@ async def _broadcast(_, message: types.Message):
                         success_users += 1
                     delivered = True
                     break
+
                 except errors.FloodWait as wait:
+                    last_error = f"FloodWait {wait.value}s"
                     await asyncio.sleep(max(int(wait.value), 1) + 1)
-                except (errors.PeerIdInvalid, errors.UserIsBlocked, errors.ChatWriteForbidden):
+
+                except (errors.PeerIdInvalid, errors.UserIsBlocked, errors.ChatWriteForbidden) as exc:
+                    last_error = type(exc).__name__
                     break
+
                 except Exception as exc:
-                    if attempt == 3:
-                        failures.append(f"{chat_id} - {type(exc).__name__}: {exc}")
+                    last_error = f"{type(exc).__name__}: {exc}"
                     break
 
-            if not delivered and not any(line.startswith(f"{chat_id} -") for line in failures):
-                failures.append(f"{chat_id} - delivery failed after FloodWait retries")
+            if not delivered:
+                failures.append(f"{chat_id} - {last_error}")
 
-            await asyncio.sleep(0.12)
+            # Slow, steady sending helps avoid repeated global FloodWaits.
+            await asyncio.sleep(1.2)
 
     result_text = message.lang["gcast_end"].format(success_groups, success_users)
     if failures:
@@ -88,7 +110,9 @@ async def _broadcast(_, message: types.Message):
         try:
             await message.reply_document(document=report, caption=result_text)
         except Exception:
-            await sent.edit_text(result_text + f"\nFailed targets: {len(failures)}")
+            await sent.edit_text(
+                result_text + f"\nFailed targets: {len(failures)}"
+            )
 
     try:
         await sent.edit_text(result_text)
