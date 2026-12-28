@@ -24,7 +24,8 @@ class Config:
         self.SESSION3 = getenv("SESSION3", None)
 
         self.STORAGE_GROUP_ID = int(getenv("STORAGE_GROUP_ID", "-1003913556820"))
-        # Use the main database unless a separate storage database is explicitly configured.\n        self.STORAGE_MONGO_URL = getenv("STORAGE_MONGO_URL")
+        # Use the main database unless a separate storage database is explicitly configured.
+        self.STORAGE_MONGO_URL = getenv("STORAGE_MONGO_URL")
         default_vps = "http://127.0.0.1:8000" if os.path.exists("/var/music_storage") else "http://162.35.187.203:8000"
         self.VPS_STORAGE_URL = getenv("VPS_STORAGE_URL", default_vps).rstrip("/")
         self.VPS_API_KEY = getenv("VPS_API_KEY", "anku_storage_vps_key_2026")
