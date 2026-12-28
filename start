@@ -2,9 +2,9 @@
 export PATH="$HOME/.local/bin:$HOME/.deno/bin:/usr/local/bin:$PATH"
 
 if command -v uv &>/dev/null; then
-    uv run python3 -m anony
+    uv run python3 -m Vampire
 elif [ -d ".venv" ]; then
-    .venv/bin/python3 -m anony
+    .venv/bin/python3 -m Vampire
 else
-    python3 -m anony
+    python3 -m Vampire
 fi

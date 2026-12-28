@@ -36,7 +36,7 @@ fi
 REPO_URL="https://github.com/VBIT-BOT-ADDA/Kashvimusic.git"
 REPO_DIR="Kashvimusic"
 
-if [ ! -f "config.py" ] || [ ! -d "anony" ]; then
+if [ ! -f "config.py" ] || [ ! -d "Vampire" ]; then
     echo -e "${YELLOW}[*] Not currently inside Kashvimusic directory. Setting up repository...${NC}"
     $SUDO apt-get update -y
     $SUDO apt-get install -y git
