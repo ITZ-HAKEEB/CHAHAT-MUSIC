@@ -56,11 +56,11 @@ class Config:
         )
         self.PING_IMG = getenv(
             "PING_IMG",
-            "https://files.catbox.moe/xmcz1p.jpg",
+            "https://i.ibb.co/35h5fDSn/f0f90ee7-7f5c-42c4-92d2-59e7657c10fc.jpg",
         )
         self.START_IMG = getenv(
             "START_IMG",
-            "https://i.ibb.co/BVb8nFrk/4f7d364f-540b-4d7e-9a3d-9de1a0bfaa5d.jpg",
+            "https://i.ibb.co/ycTRjWzY/bac9db50-2cc2-4f84-a02c-3474771c5797.jpg",
         )
 
     def check(self):
