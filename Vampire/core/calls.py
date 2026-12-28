@@ -161,16 +161,16 @@ class TgCall(PyTgCalls):
     ) -> None:
         client = await db.get_assistant(chat_id)
         _lang = await lang.get_lang(chat_id)
-        _thumb = (
-            await thumb.generate(media)
-            if isinstance(media, (Track, Media))
-            else None
-        ) if config.THUMB_GEN else None
-        _thumb = _thumb or config.DEFAULT_THUMB
-
         if not media.file_path:
             await message.edit_text(_lang["error_no_file"].format(config.SUPPORT_CHAT))
             return await self.play_next(chat_id)
+
+        # Generate the thumbnail while the voice-chat stream is starting.
+        thumb_task = (
+            asyncio.create_task(thumb.generate(media))
+            if config.THUMB_GEN and isinstance(media, (Track, Media))
+            else None
+        )
 
         stream = types.MediaStream(
             media_path=media.file_path,
@@ -185,11 +185,20 @@ class TgCall(PyTgCalls):
             ffmpeg_parameters=f"-ss {seek_time}" if seek_time > 1 else None,
         )
         try:
-            await client.play(
-                chat_id=chat_id,
-                stream=stream,
-                config=types.GroupCallConfig(auto_start=False),
-            )
+            try:
+                await client.play(
+                    chat_id=chat_id,
+                    stream=stream,
+                    config=types.GroupCallConfig(auto_start=False),
+                )
+            except Exception:
+                if thumb_task and not thumb_task.done():
+                    thumb_task.cancel()
+                raise
+
+            _thumb = await thumb_task if thumb_task else None
+            _thumb = _thumb or config.DEFAULT_THUMB
+
             if not seek_time:
                 media.time = 1
                 await db.add_call(chat_id)
