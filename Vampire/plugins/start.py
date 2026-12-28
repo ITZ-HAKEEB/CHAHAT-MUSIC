@@ -38,6 +38,28 @@ async def start(_, message: types.Message):
     if len(message.command) > 1 and message.command[1] == "help":
         return await _help(_, message)
 
+    # Force private users to join the official updates channel before using the bot.
+    if message.chat.type == enums.ChatType.PRIVATE:
+        try:
+            member = await app.get_chat_member(
+                config.MUST_JOIN_CHANNEL, message.from_user.id
+            )
+            if member.status not in ("owner", "creator", "administrator", "member") and not getattr(member, "is_member", False):
+                raise ValueError("User has not joined the updates channel")
+        except Exception:
+            keyboard = types.InlineKeyboardMarkup(
+                [
+                    [types.InlineKeyboardButton("Join Channel", url=config.MUST_JOIN_URL)],
+                    [types.InlineKeyboardButton("Verify", callback_data="must_join_verify")],
+                ]
+            )
+            return await message.reply_photo(
+                photo=config.START_IMG,
+                caption="Must join channel, please first join this channel.",
+                reply_markup=keyboard,
+                quote=True,
+            )
+
     try:
         import random
         emojis = ["⚡", "🔥", "✨", "❤️", "🎉", "🕊️"]
@@ -155,3 +177,28 @@ async def _new_member(_, message: types.Message):
                 return
             await utils.send_log(message, True)
             await db.add_chat(message.chat.id)
+
+
+@app.on_callback_query(filters.regex(r"^must_join_verify$"))
+async def verify_must_join(_, query: types.CallbackQuery):
+    try:
+        member = await app.get_chat_member(
+            config.MUST_JOIN_CHANNEL, query.from_user.id
+        )
+        joined = member.status in ("owner", "creator", "administrator", "member") or getattr(member, "is_member", False)
+    except Exception:
+        joined = False
+
+    if not joined:
+        return await query.answer(
+            "You have not joined the channel yet. Please join first.",
+            show_alert=True,
+        )
+
+    await query.answer("Verified! Send /start again to continue.", show_alert=True)
+    try:
+        await query.message.edit_caption(
+            caption="✅ Channel verified! Now send /start again to continue."
+        )
+    except Exception:
+        pass
