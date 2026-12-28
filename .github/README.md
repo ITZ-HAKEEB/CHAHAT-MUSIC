@@ -1,7 +1,7 @@
 # VAMPIRE-MUSIC
 
 ## 🚀 Deploy on Heroku 
-[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://dashboard.heroku.com/new?template=https://github.com/ITZ-HAKEEB/VMPIREMUSICBOT)
+[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://dashboard.heroku.com/new?template=https://github.com/ITZ-HAKEEB/CHAHAT-MUSIC)
 
 <h1 align="center">─「 ǫᴜɪᴄᴋ sᴇᴛᴜᴘ 」─</h1>
 
@@ -24,7 +24,7 @@
    ```
  5. **📥 ᴄʟᴏɴᴇ ᴛʜᴇ ʀᴇᴘᴏsɪᴛᴏʀʏ**
    ```bash
-   git clone https://github.com/ITZ-HAKEEB/VMPIREMUSICBOT && cd VMPIREMUSICBOT
+   git clone https://github.com/ITZ-HAKEEB/CHAHAT-MUSIC && cd CHAHAT-MUSIC
    ```
  6. **📂 ɪɴsᴛᴀʟʟ ʀᴇǫᴜɪʀᴇᴍᴇɴᴛs**
    ```bash
