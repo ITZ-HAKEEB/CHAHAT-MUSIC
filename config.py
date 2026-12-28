@@ -60,7 +60,7 @@ class Config:
         )
         self.START_IMG = getenv(
             "START_IMG",
-            "https://files.catbox.moe/y3d6qf.jpg",
+            "https://i.ibb.co/BVb8nFrk/4f7d364f-540b-4d7e-9a3d-9de1a0bfaa5d.jpg",
         )
 
     def check(self):
