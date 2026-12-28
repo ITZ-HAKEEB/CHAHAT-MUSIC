@@ -6,7 +6,7 @@
 import asyncio
 from pathlib import Path
 
-from pyrogram import filters, types
+from pyrogram import enums, filters, types
 
 from Vampire import anon, app, config, db, lang, queue, tg, yt
 from Vampire.helpers import buttons, utils
@@ -20,6 +20,7 @@ def playlist_to_queue(chat_id: int, tracks: list) -> str:
         text += f"<b>{pos}.</b> {track.title}\n"
     text = text[:1948] + "</blockquote>"
     return text
+
 
 @app.on_message(
     filters.command(["play", "playforce", "vplay", "vplayforce"])
@@ -41,7 +42,10 @@ async def play_hndlr(
     if m.from_user and m.from_user.id:
         asyncio.create_task(db.add_user(m.from_user.id))
 
-    sent = await m.reply_text(m.lang["play_searching"])
+    sent = await m.reply_text(
+        "🔎 <b>sᴇᴀʀᴄʜɪɴɢ ғᴏʀ ʏᴏᴜʀ ᴛʀᴀᴄᴋ...</b>",
+        parse_mode=enums.ParseMode.HTML,
+    )
     file = None
     mention = m.from_user.mention
     media = tg.get_media(m.reply_to_message) if m.reply_to_message else None
