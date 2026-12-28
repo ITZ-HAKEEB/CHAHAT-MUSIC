@@ -38,53 +38,6 @@ async def start(_, message: types.Message):
     if len(message.command) > 1 and message.command[1] == "help":
         return await _help(_, message)
 
-    # Only users who are actually not members should receive the must-join prompt.
-    if message.chat.type == enums.ChatType.PRIVATE and message.from_user:
-        try:
-            member = await app.get_chat_member(
-                config.MUST_JOIN_CHANNEL, message.from_user.id
-            )
-        except Exception as e:
-            from pyrogram.errors import UserNotParticipant
-            if isinstance(e, UserNotParticipant):
-                member = None
-            else:
-                # Do not block joined users because of a temporary/API permission error.
-                member = "verification_unavailable"
-
-        if member is None:
-            keyboard = types.InlineKeyboardMarkup(
-                [
-                    [types.InlineKeyboardButton("Join Channel", url=config.MUST_JOIN_URL)],
-                    [types.InlineKeyboardButton("Verify", callback_data="must_join_verify")],
-                ]
-            )
-            return await message.reply_photo(
-                photo=config.START_IMG,
-                caption="Must join channel, please first join this channel.",
-                reply_markup=keyboard,
-                quote=True,
-            )
-        elif member != "verification_unavailable":
-            status = getattr(member.status, "value", member.status)
-            joined = status in ("owner", "creator", "administrator", "member")
-            joined = joined or (
-                status == "restricted" and getattr(member, "is_member", False)
-            )
-            if not joined:
-                keyboard = types.InlineKeyboardMarkup(
-                    [
-                        [types.InlineKeyboardButton("Join Channel", url=config.MUST_JOIN_URL)],
-                        [types.InlineKeyboardButton("Verify", callback_data="must_join_verify")],
-                    ]
-                )
-                return await message.reply_photo(
-                    photo=config.START_IMG,
-                    caption="Must join channel, please first join this channel.",
-                    reply_markup=keyboard,
-                    quote=True,
-                )
-
     try:
         import random
         emojis = ["⚡", "🔥", "✨", "❤️", "🎉", "🕊️"]
@@ -202,42 +155,3 @@ async def _new_member(_, message: types.Message):
                 return
             await utils.send_log(message, True)
             await db.add_chat(message.chat.id)
-
-
-@app.on_callback_query(filters.regex(r"^must_join_verify$"))
-async def verify_must_join(_, query: types.CallbackQuery):
-    from pyrogram.errors import UserNotParticipant
-
-    try:
-        member = await app.get_chat_member(
-            config.MUST_JOIN_CHANNEL, query.from_user.id
-        )
-    except UserNotParticipant:
-        member = None
-    except Exception:
-        return await query.answer(
-            "Could not verify membership right now. Please try again.",
-            show_alert=True,
-        )
-
-    status = getattr(member.status, "value", member.status) if member else "left"
-    joined = status in ("owner", "creator", "administrator", "member")
-    joined = joined or (
-        member is not None
-        and status == "restricted"
-        and getattr(member, "is_member", False)
-    )
-
-    if not joined:
-        return await query.answer(
-            "You have not joined the channel yet. Please join first.",
-            show_alert=True,
-        )
-
-    await query.answer("Verified! Send /start again to continue.", show_alert=True)
-    try:
-        await query.message.edit_caption(
-            caption="✅ Channel verified! Now send /start again to continue."
-        )
-    except Exception:
-        pass
