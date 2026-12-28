@@ -34,6 +34,8 @@ class Config:
 
         self.SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/JERRY_UPDATES")
         self.SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/JERRY_UPDATES")
+        self.MUST_JOIN_CHANNEL = getenv("MUST_JOIN_CHANNEL", "@JERRY_UPDATES")
+        self.MUST_JOIN_URL = getenv("MUST_JOIN_URL", "https://t.me/JERRY_UPDATES")
 
         self.AUTO_LEAVE: bool = getenv("AUTO_LEAVE", "False").lower() == "true"
         self.AUTO_END: bool = getenv("AUTO_END", "False").lower() == "true"
